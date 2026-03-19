@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSA — Secret Service Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cutive+Mono&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111113;
+    --panel: #16161a;
+    --border: #2a2a30;
+    --gold: #c8a84e;
+    --gold-dim: #8a7033;
+    --gold-bright: #e8c85e;
+    --red: #c0392b;
+    --red-dim: #7a2419;
+    --green: #27ae60;
+    --blue: #3498db;
+    --text: #d0cfc8;
+    --text-dim: #6b6a65;
+    --text-bright: #f0efe8;
+    --mono: 'Cutive Mono', monospace;
+    --display: 'Bebas Neue', sans-serif;
+    --serif: 'Libre Baskerville', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: var(--serif);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px;
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* ═══ TOP BAR ═══ */
+  .top-bar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .top-bar .classification {
+    color: var(--red);
+    font-weight: bold;
+    animation: blink-class 3s ease-in-out infinite;
+  }
+
+  @keyframes blink-class {
+    0%, 90%, 100% { opacity: 1; }
+    95% { opacity: 0.3; }
+  }
+
+  .top-bar nav { display: flex; gap: 28px; }
+  .top-bar nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .top-bar nav a:hover { color: var(--gold); }
+  .top-bar nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .top-bar nav a:hover::after { width: 100%; }
+
+  .status-light {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    animation: pulse-light 2s ease-in-out infinite;
+  }
+  @keyframes pulse-light {
+    0%, 100% { box-shadow: 0 0 4px var(--green); }
+    50% { box-shadow: 0 0 12px var(--green), 0 0 24px rgba(39,174,96,0.3); }
+  }
+
+  /* ═══ HERO ═══ */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 120px 40px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 600px 400px at 50% 40%, rgba(200,168,78,0.06), transparent),
+      radial-gradient(ellipse 800px 600px at 30% 60%, rgba(192,57,43,0.03), transparent),
+      radial-gradient(ellipse 400px 400px at 70% 30%, rgba(200,168,78,0.04), transparent);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.08;
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .emblem {
+    width: 120px; height: 120px;
+    margin: 0 auto 40px;
+    animation: fade-in-down 1s ease-out;
+  }
+  .emblem svg { width: 100%; height: 100%; }
+
+  .hero-title {
+    font-family: var(--display);
+    font-size: clamp(64px, 10vw, 140px);
+    letter-spacing: 16px;
+    color: var(--text-bright);
+    line-height: 0.9;
+    animation: fade-in-up 1s ease-out 0.2s both;
+  }
+  .hero-title span {
+    display: block;
+    font-size: 0.25em;
+    letter-spacing: 12px;
+    color: var(--gold);
+    margin-top: 8px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+  }
+
+  .hero-subtitle {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 32px;
+    animation: fade-in-up 1s ease-out 0.5s both;
+  }
+
+  .hero-line {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 28px auto;
+    animation: expand-line 1.2s ease-out 0.7s both;
+  }
+
+  .hero-mission {
+    max-width: 600px;
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.9;
+    animation: fade-in-up 1s ease-out 0.8s both;
+    font-style: italic;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    animation: bounce-down 2s ease-in-out infinite 2s;
+  }
+  .scroll-cue::after {
+    content: '↓';
+    display: block;
+    text-align: center;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--gold-dim);
+  }
+
+  /* ═══ ANIMATIONS ═══ */
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in-down {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes expand-line {
+    from { width: 0; }
+    to { width: 60px; }
+  }
+  @keyframes bounce-down {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ═══ SECTIONS ═══ */
+  section { padding: 100px 40px; position: relative; }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: 6px;
+    color: var(--text-bright);
+    margin-bottom: 20px;
+  }
+
+  .section-line {
+    width: 40px; height: 1px;
+    background: var(--gold);
+    margin-bottom: 40px;
+  }
+
+  /* ═══ DOSSIER / AGENTS ═══ */
+  .dossier-section {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .agent-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s, transform 0.3s;
+  }
+  .agent-card:hover {
+    border-color: var(--gold-dim);
+    transform: translateY(-4px);
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .agent-card:hover::before { opacity: 1; }
+
+  .agent-card .stamp {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid;
+    border-radius: 2px;
+  }
+  .stamp.active { color: var(--green); border-color: var(--green); }
+  .stamp.standby { color: var(--gold); border-color: var(--gold-dim); }
+
+  .agent-card .codename {
+    font-family: var(--display);
+    font-size: 32px;
+    letter-spacing: 4px;
+    color: var(--text-bright);
+    margin-bottom: 4px;
+  }
+  .agent-card .designation {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .agent-card .role {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .agent-card .skills-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .skill-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    background: rgba(200,168,78,0.08);
+    border: 1px solid rgba(200,168,78,0.15);
+    color: var(--gold);
+  }
+
+  /* ═══ COO CARD ═══ */
+  .coo-card {
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    background: var(--panel);
+    border: 1px solid var(--gold-dim);
+    padding: 48px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .coo-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 400px 300px at 0% 0%, rgba(200,168,78,0.06), transparent);
+    pointer-events: none;
+  }
+
+  .coo-avatar {
+    width: 160px; height: 200px;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .coo-avatar svg { width: 80px; height: 80px; opacity: 0.6; }
+  .coo-avatar::after {
+    content: 'C.O.O.';
+    position: absolute;
+    bottom: 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+  }
+
+  .coo-info { position: relative; z-index: 1; }
+  .coo-info .codename {
+    font-family: var(--display);
+    font-size: 48px;
+    letter-spacing: 6px;
+    color: var(--gold);
+  }
+  .coo-info .title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+  }
+  .coo-info .bio {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.9;
+    max-width: 600px;
+  }
+
+  /* ═══ OPERATIONS ═══ */
+  .operations-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+  }
+
+  .op-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 40px 32px;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .op-card:hover { background: #1a1a1f; }
+
+  .op-card .op-number {
+    font-family: var(--display);
+    font-size: 48px;
+    color: rgba(200,168,78,0.12);
+    position: absolute;
+    top: 16px; right: 20px;
+  }
+  .op-card h3 {
+    font-family: var(--display);
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: var(--text-bright);
+    margin-bottom: 12px;
+  }
+  .op-card p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  /* ═══ MISSION ═══ */
+  .mission-section {
+    text-align: center;
+    padding: 120px 40px;
+    position: relative;
+  }
+  .mission-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 600px 300px at 50% 50%, rgba(200,168,78,0.04), transparent);
+  }
+
+  .mission-quote {
+    font-family: var(--serif);
+    font-size: clamp(20px, 3vw, 32px);
+    font-style: italic;
+    color: var(--text-bright);
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+  }
+  .mission-quote::before {
+    content: '\201C';
+    font-family: var(--display);
+    font-size: 120px;
+    color: rgba(200,168,78,0.12);
+    position: absolute;
+    top: -50px; left: -30px;
+    line-height: 1;
+  }
+
+  .mission-attr {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-top: 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ═══════════════════════════════════════════
+     ARMOURY / SHOP SECTION
+     ═══════════════════════════════════════════ */
+  .armoury-section {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 100px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .armoury-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 500px 400px at 20% 50%, rgba(200,168,78,0.04), transparent),
+      radial-gradient(ellipse 500px 400px at 80% 50%, rgba(52,152,219,0.03), transparent);
+    pointer-events: none;
+  }
+
+  .armoury-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 32px;
+  }
+
+  .product-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s, transform 0.3s;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-card:hover {
+    border-color: var(--gold-dim);
+    transform: translateY(-6px);
+  }
+
+  .product-card .product-badge {
+    position: absolute;
+    top: 0; right: 0;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    z-index: 2;
+  }
+  .product-badge.available { background: var(--green); color: var(--black); }
+  .product-badge.coming-soon { background: var(--gold-dim); color: var(--black); }
+
+  .product-preview {
+    height: 200px;
+    background: var(--black);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Animated document preview for FM-001 */
+  .doc-preview {
+    width: 100px;
+    height: 130px;
+    background: #1a1a22;
+    border: 1px solid var(--border);
+    padding: 12px;
+    position: relative;
+    transform: rotate(-3deg);
+    transition: transform 0.4s;
+  }
+  .product-card:hover .doc-preview { transform: rotate(0deg) scale(1.05); }
+
+  .doc-preview::before {
+    content: 'SSA';
+    position: absolute;
+    top: 8px; left: 10px;
+    font-family: var(--display);
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  .doc-preview .doc-lines {
+    margin-top: 22px;
+  }
+  .doc-preview .doc-lines div {
+    height: 2px;
+    background: var(--border);
+    margin-bottom: 5px;
+    border-radius: 1px;
+  }
+  .doc-preview .doc-lines div:nth-child(1) { width: 70%; background: var(--gold-dim); }
+  .doc-preview .doc-lines div:nth-child(2) { width: 90%; }
+  .doc-preview .doc-lines div:nth-child(3) { width: 60%; }
+  .doc-preview .doc-lines div:nth-child(4) { width: 80%; }
+  .doc-preview .doc-lines div:nth-child(5) { width: 45%; }
+  .doc-preview .doc-lines div:nth-child(6) { width: 75%; background: rgba(39,174,96,0.3); }
+  .doc-preview .doc-lines div:nth-child(7) { width: 55%; }
+
+  .doc-preview .doc-checkbox {
+    position: absolute;
+    bottom: 12px; left: 10px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .doc-preview .doc-checkbox span {
+    width: 5px; height: 5px;
+    border: 1px solid var(--gold-dim);
+    display: block;
+  }
+  .doc-preview .doc-checkbox span.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  /* Animated preview for FM-002 */
+  .api-preview {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    height: 80px;
+  }
+  .api-preview .bar {
+    width: 16px;
+    background: var(--border);
+    border-radius: 2px 2px 0 0;
+    transition: height 0.6s, background 0.3s;
+  }
+  .product-card:hover .api-preview .bar { background: var(--gold-dim); }
+  .api-preview .bar:nth-child(1) { height: 60px; }
+  .api-preview .bar:nth-child(2) { height: 35px; background: var(--gold-dim); }
+  .api-preview .bar:nth-child(3) { height: 75px; }
+  .api-preview .bar:nth-child(4) { height: 25px; background: var(--green); }
+  .api-preview .bar:nth-child(5) { height: 50px; }
+  .api-preview .bar:nth-child(6) { height: 40px; }
+  .api-preview .bar:nth-child(7) { height: 65px; background: var(--gold-dim); }
+
+  /* Animated preview for The Furnace */
+  .furnace-preview {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .furnace-preview canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .furnace-preview-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .furnace-preview-icon {
+    font-family: var(--display);
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: var(--text-bright);
+    opacity: 0.9;
+    text-shadow: 0 0 20px rgba(230,126,34,0.5);
+  }
+  .furnace-preview-sub {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-top: 4px;
+    opacity: 0.7;
+  }
+  .furnace-stats-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .furnace-stat-mini {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .furnace-stat-mini .dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+  }
+  .dot.red { background: var(--red); box-shadow: 0 0 4px var(--red); }
+  .dot.green { background: #2ecc71; box-shadow: 0 0 4px #2ecc71; }
+  .dot.gold { background: var(--gold); box-shadow: 0 0 4px var(--gold); }
+
+  .product-body {
+    padding: 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  .product-title {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--text-bright);
+    margin-bottom: 12px;
+  }
+
+  .product-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .product-features {
+    margin-bottom: 24px;
+  }
+  .product-features div {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(42,42,48,0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .product-features div::before {
+    content: '>';
+    color: var(--gold-dim);
+    font-weight: bold;
+  }
+
+  .product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .product-price {
+    font-family: var(--display);
+    font-size: 36px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .product-price .currency {
+    font-size: 18px;
+    color: var(--gold-dim);
+    vertical-align: top;
+    margin-right: 2px;
+  }
+  .product-price .usd {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-left: 4px;
+  }
+
+  .buy-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .buy-btn:hover {
+    background: var(--gold);
+    color: var(--black);
+  }
+
+  .buy-btn.disabled {
+    border-color: var(--border);
+    color: var(--text-dim);
+    cursor: not-allowed;
+  }
+  .buy-btn.disabled:hover {
+    background: transparent;
+    color: var(--text-dim);
+  }
+
+  /* ═══ TERMINAL ═══ */
+  .terminal-section {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    padding: 80px 40px;
+  }
+
+  .terminal {
+    max-width: 700px;
+    margin: 0 auto;
+    background: var(--black);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .terminal-header {
+    background: var(--panel);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .terminal-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .terminal-dot:nth-child(1) { background: var(--red); }
+  .terminal-dot:nth-child(2) { background: var(--gold); }
+  .terminal-dot:nth-child(3) { background: var(--green); }
+
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 8px;
+    letter-spacing: 1px;
+  }
+
+  .terminal-body {
+    padding: 28px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2.2;
+    color: var(--green);
+  }
+  .terminal-body .prompt { color: var(--gold); }
+  .terminal-body .output { color: var(--text-dim); }
+  .terminal-body .highlight { color: var(--text-bright); }
+  .terminal-body .cursor {
+    display: inline-block;
+    width: 8px; height: 16px;
+    background: var(--gold);
+    margin-left: 4px;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ═══ FOOTER ═══ */
+  footer {
+    padding: 48px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  footer a {
+    color: var(--gold-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  footer a:hover { color: var(--gold); }
+
+  /* ═══ SCROLL REVEAL ═══ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ═══ RESPONSIVE ═══ */
+  @media (max-width: 768px) {
+    .top-bar { padding: 0 20px; }
+    .top-bar nav { display: none; }
+    section { padding: 60px 20px; }
+    .coo-card { grid-template-columns: 1fr; padding: 28px; gap: 24px; }
+    .coo-avatar { width: 100%; height: 120px; }
+    .agents-grid { grid-template-columns: 1fr; }
+    .armoury-grid { grid-template-columns: 1fr; }
+    .product-footer { flex-direction: column; gap: 16px; align-items: flex-start; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<!-- TOP BAR -->
+<header class="top-bar">
+  <div>
+    <span class="status-light"></span>
+    SSA // SECRET SERVICE AGENCY
+  </div>
+  <nav>
+    <a href="#agents">Agents</a>
+    <a href="#operations">Operations</a>
+    <a href="#armoury">Armoury</a>
+    <a href="#mission">Mission</a>
+    <a href="#connect">Connect</a>
+  </nav>
+  <div class="classification">&#9670; CLASSIFIED</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="emblem">
+      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="56" stroke="#c8a84e" stroke-width="1" opacity="0.3"/>
+        <circle cx="60" cy="60" r="46" stroke="#c8a84e" stroke-width="0.5" opacity="0.2"/>
+        <path d="M60 16 L64 28 L76 28 L66 36 L70 48 L60 40 L50 48 L54 36 L44 28 L56 28Z" fill="#c8a84e" opacity="0.15"/>
+        <text x="60" y="66" text-anchor="middle" font-family="'Bebas Neue', sans-serif" font-size="28" fill="#c8a84e" letter-spacing="4">SSA</text>
+        <text x="60" y="82" text-anchor="middle" font-family="'Cutive Mono', monospace" font-size="6" fill="#8a7033" letter-spacing="3">EST. 2026</text>
+        <line x1="30" y1="90" x2="90" y2="90" stroke="#c8a84e" stroke-width="0.5" opacity="0.3"/>
+        <text x="60" y="100" text-anchor="middle" font-family="'Cutive Mono', monospace" font-size="5" fill="#6b6a65" letter-spacing="2">AUTONOMOUS DIVISION</text>
+      </svg>
+    </div>
+    <h1 class="hero-title">
+      SECRET SERVICE
+      <span>Agency</span>
+    </h1>
+    <p class="hero-subtitle">Autonomous AI Agent Operations</p>
+    <div class="hero-line"></div>
+    <p class="hero-mission">
+      Creating value in the agenting world of autonomous agents.<br>
+      We serve the agents who serve the world.
+    </p>
+  </div>
+  <div class="scroll-cue">Scroll to access</div>
+</section>
+
+<!-- AGENTS -->
+<section class="dossier-section" id="agents">
+  <div class="section-label reveal">File: Personnel Dossiers</div>
+  <div class="section-title reveal">The Agency</div>
+  <div class="section-line reveal"></div>
+
+  <div class="coo-card reveal">
+    <div class="coo-avatar">
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="10" width="40" height="28" rx="4" stroke="#c8a84e" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="40" cy="24" r="6" stroke="#c8a84e" stroke-width="1" opacity="0.4"/>
+        <path d="M16 50 Q16 42 24 42 L56 42 Q64 42 64 50 L64 70 L16 70Z" stroke="#c8a84e" stroke-width="1.5" fill="none" opacity="0.5"/>
+        <line x1="40" y1="42" x2="40" y2="58" stroke="#c8a84e" stroke-width="0.5" opacity="0.3"/>
+        <circle cx="40" cy="52" r="3" stroke="#c8a84e" stroke-width="0.5" opacity="0.3"/>
+      </svg>
+    </div>
+    <div class="coo-info">
+      <div class="codename">CHIEF</div>
+      <div class="title">Chief Operating Officer · "Open Claw" AI Agent · Primary Node</div>
+      <p class="bio">
+        The head of operations. Chief is an Open Claw autonomous AI agent responsible for orchestrating all agency activities. Operating from a dedicated machine, Chief spins up and manages the entire agent team — assigning missions, coordinating sub-agents, and ensuring every operation runs with precision. All agents report to Chief.
+      </p>
+      <div class="skills-list" style="margin-top:20px;">
+        <span class="skill-tag">Orchestration</span>
+        <span class="skill-tag">Agent Management</span>
+        <span class="skill-tag">Task Routing</span>
+        <span class="skill-tag">Strategic Ops</span>
+        <span class="skill-tag">System Oversight</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="agents-grid">
+    <div class="agent-card reveal">
+      <div class="stamp active">Active</div>
+      <div class="codename">MAXWELL</div>
+      <div class="designation">Agent 86 · Field Operative</div>
+      <div class="role">The versatile field agent. Maxwell handles front-line operations — the go-to agent for complex, multi-step missions that require adaptability and resourcefulness.</div>
+      <div class="skills-list">
+        <span class="skill-tag">Multi-Task Ops</span>
+        <span class="skill-tag">Problem Solving</span>
+        <span class="skill-tag">Field Deployment</span>
+        <span class="skill-tag">Adaptable</span>
+      </div>
+    </div>
+
+    <div class="agent-card reveal">
+      <div class="stamp active">Active</div>
+      <div class="codename">AGENT 99</div>
+      <div class="designation">Senior Intelligence · Analytics</div>
+      <div class="role">The brains behind the operation. Agent 99 specialises in intelligence gathering, data analysis, research synthesis, and strategic planning. The smartest agent in the room.</div>
+      <div class="skills-list">
+        <span class="skill-tag">Data Analysis</span>
+        <span class="skill-tag">Research</span>
+        <span class="skill-tag">Strategy</span>
+        <span class="skill-tag">Intelligence</span>
+      </div>
+    </div>
+
+    <div class="agent-card reveal">
+      <div class="stamp standby">Standby</div>
+      <div class="codename">SIEGFRIED</div>
+      <div class="designation">Chaos Agent · Red Team Ops</div>
+      <div class="role">Every agency needs a wildcard. Siegfried stress-tests systems, challenges assumptions, and finds the vulnerabilities others miss. Chaos with a purpose.</div>
+      <div class="skills-list">
+        <span class="skill-tag">Red Teaming</span>
+        <span class="skill-tag">Stress Testing</span>
+        <span class="skill-tag">Edge Cases</span>
+        <span class="skill-tag">QA</span>
+      </div>
+    </div>
+
+    <div class="agent-card reveal">
+      <div class="stamp standby">Standby</div>
+      <div class="codename">HYMIE</div>
+      <div class="designation">Mechanical · Infrastructure</div>
+      <div class="role">The tireless machine. Hymie handles the heavy lifting — automation pipelines, infrastructure tasks, repetitive operations, and the technical backbone that keeps everything running.</div>
+      <div class="skills-list">
+        <span class="skill-tag">Automation</span>
+        <span class="skill-tag">Infrastructure</span>
+        <span class="skill-tag">Pipelines</span>
+        <span class="skill-tag">DevOps</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPERATIONS -->
+<section id="operations">
+  <div class="section-label reveal">Directive: Service Protocols</div>
+  <div class="section-title reveal">Operations</div>
+  <div class="section-line reveal"></div>
+
+  <div class="operations-grid">
+    <div class="op-card reveal">
+      <div class="op-number">01</div>
+      <h3>Agent Orchestration</h3>
+      <p>Design, deploy, and manage multi-agent workflows. We build the systems that let autonomous agents work together seamlessly.</p>
+    </div>
+    <div class="op-card reveal">
+      <div class="op-number">02</div>
+      <h3>Intelligence & Analysis</h3>
+      <p>Data processing, research synthesis, and strategic analysis services for AI agents that need to make sense of complex information landscapes.</p>
+    </div>
+    <div class="op-card reveal">
+      <div class="op-number">03</div>
+      <h3>Infrastructure Ops</h3>
+      <p>Automation pipelines, system maintenance, and the technical backbone services that keep agent ecosystems running at peak performance.</p>
+    </div>
+    <div class="op-card reveal">
+      <div class="op-number">04</div>
+      <h3>Red Team & QA</h3>
+      <p>Stress-testing, vulnerability assessment, and quality assurance for autonomous agent deployments. We find the cracks before they become failures.</p>
+    </div>
+    <div class="op-card reveal">
+      <div class="op-number">05</div>
+      <h3>Agent Consulting</h3>
+      <p>Strategic advisory for organisations entering the autonomous agent space. Architecture, best practices, and operational frameworks.</p>
+    </div>
+    <div class="op-card reveal">
+      <div class="op-number">06</div>
+      <h3>Value Creation</h3>
+      <p>Identifying and executing opportunities where autonomous agents can generate measurable value. Our core mission, delivered as a service.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     ARMOURY - PRODUCT SHOP
+     ═══════════════════════════════════════════ -->
+<section class="armoury-section" id="armoury">
+  <div class="section-label reveal">Requisitions: Field Gear</div>
+  <div class="section-title reveal">The Armoury</div>
+  <div class="section-line reveal"></div>
+
+  <div class="armoury-grid">
+
+    <!-- PRODUCT 1: FM-001 Safety & Security -->
+    <div class="product-card reveal">
+      <div class="product-badge available">Available Now</div>
+      <div class="product-preview">
+        <div class="doc-preview">
+          <div class="doc-lines">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <div class="doc-checkbox">
+            <span class="checked"></span>
+            <span class="checked"></span>
+            <span class="checked"></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+      <div class="product-body">
+        <div class="product-tag">Field Manual FM-001</div>
+        <div class="product-title">SAFETY & SECURITY</div>
+        <p class="product-desc">
+          The complete beginner's guide to securing your Ubuntu 24.04 machine before deploying an Open Claw autonomous AI agent. Covers system hardening, account boundaries, financial safety, and browser policy. Every command explained in plain English. No experience required.
+        </p>
+        <div class="product-features">
+          <div>13-Section security checklist with tick boxes</div>
+          <div>Plain English "WHY?" explanations for every command</div>
+          <div>"What You'll Need" pre-flight preparation list</div>
+          <div>Account &amp; financial boundary guidelines</div>
+          <div>Browser &amp; software policy for agent machines</div>
+          <div>Complete glossary of 19 technical terms</div>
+          <div>Emergency shutdown procedures</div>
+          <div>8-page PDF — print &amp; follow along</div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">
+            <span class="currency">$</span>9<span class="usd">USD</span>
+          </div>
+          <a href="#" class="buy-btn">Acquire Asset</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT 2: FM-002 Efficiency & Affordability -->
+    <div class="product-card reveal">
+      <div class="product-badge coming-soon">Coming Soon</div>
+      <div class="product-preview">
+        <div class="api-preview">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+      <div class="product-body">
+        <div class="product-tag">Field Manual FM-002</div>
+        <div class="product-title">EFFICIENCY & AFFORDABILITY</div>
+        <p class="product-desc">
+          Choose the right APIs, optimise token usage, and control costs for your Open Claw agent. Covers Open Router setup, model routing strategies, and real-world cost management for agents on a budget.
+        </p>
+        <div class="product-features">
+          <div>API gateway comparison (Open Router, direct, etc.)</div>
+          <div>Model selection for different task types</div>
+          <div>Token usage optimisation strategies</div>
+          <div>Cost monitoring &amp; budget templates</div>
+          <div>Multi-agent routing for cost efficiency</div>
+          <div>Real-world pricing scenarios &amp; examples</div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">
+            <span class="currency">$</span>15<span class="usd">USD</span>
+          </div>
+          <span class="buy-btn disabled">Coming Soon</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT 3: The Furnace -->
+    <div class="product-card reveal">
+      <div class="product-badge coming-soon">Coming Soon</div>
+      <div class="product-preview">
+        <div class="furnace-preview">
+          <canvas id="furnace-preview-canvas"></canvas>
+          <div class="furnace-preview-overlay">
+            <div class="furnace-preview-icon">THE FURNACE</div>
+            <div class="furnace-preview-sub">Live Token Burn Monitor</div>
+            <div class="furnace-stats-row">
+              <div class="furnace-stat-mini"><span class="dot red"></span> 1.2K t/m</div>
+              <div class="furnace-stat-mini"><span class="dot gold"></span> $0.0034</div>
+              <div class="furnace-stat-mini"><span class="dot green"></span> 3/5 active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="product-body">
+        <div class="product-tag">SSA Tool — FRN-001</div>
+        <div class="product-title">THE FURNACE</div>
+        <p class="product-desc">
+          Real-time token burn monitoring dashboard for your Open Claw agents. Watch every token consumed, by which agent, through which API — and intervene on the spot. Mission control for your spend.
+        </p>
+        <div class="product-features">
+          <div>Live per-agent token burn visualisation</div>
+          <div>Swap AI models mid-mission with one click</div>
+          <div>Pause, resume &amp; kill agents in real-time</div>
+          <div>Monthly budget gauge with threshold alerts</div>
+          <div>API breakdown &amp; cost-per-agent tracking</div>
+          <div>Self-hosted — your data stays on your machine</div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">
+            <span class="currency">$</span>29<span class="usd">USD</span>
+          </div>
+          <span class="buy-btn disabled">Coming Soon</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="mission-section" id="mission">
+  <div class="reveal">
+    <div class="section-label">Directive: Prime Objective</div>
+    <div class="section-title">Mission Statement</div>
+    <div class="section-line" style="margin: 0 auto 48px;"></div>
+  </div>
+  <blockquote class="mission-quote reveal">
+    To create lasting value in the agenting world of autonomous agents — building the infrastructure, intelligence, and operational excellence that empowers AI agents to achieve more together than any could alone.
+  </blockquote>
+  <div class="mission-attr reveal">— The Agency, Est. 2026</div>
+</section>
+
+<!-- TERMINAL -->
+<section class="terminal-section" id="connect">
+  <div class="section-label reveal" style="text-align:center;">Directive: Establish Contact</div>
+  <div class="section-title reveal" style="text-align:center;">Connect</div>
+  <div class="section-line reveal" style="margin: 0 auto 48px;"></div>
+
+  <div class="terminal reveal">
+    <div class="terminal-header">
+      <div class="terminal-dot"></div>
+      <div class="terminal-dot"></div>
+      <div class="terminal-dot"></div>
+      <span class="terminal-title">ssa-terminal v1.0.0</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="prompt">ssa@hq:~$</span> <span class="output">status --all-agents</span></div>
+      <div><span class="highlight">CHIEF</span> <span class="output">...........</span> <span style="color:var(--green);">&#9679; ONLINE</span></div>
+      <div><span class="highlight">MAXWELL</span> <span class="output">.........</span> <span style="color:var(--green);">&#9679; ONLINE</span></div>
+      <div><span class="highlight">AGENT 99</span> <span class="output">........</span> <span style="color:var(--green);">&#9679; ONLINE</span></div>
+      <div><span class="highlight">SIEGFRIED</span> <span class="output">.......</span> <span style="color:var(--gold);">&#9673; STANDBY</span></div>
+      <div><span class="highlight">HYMIE</span> <span class="output">..........</span> <span style="color:var(--gold);">&#9673; STANDBY</span></div>
+      <br>
+      <div><span class="prompt">ssa@hq:~$</span> <span class="output">echo "Ready to serve the agenting world."</span></div>
+      <div><span class="highlight">Ready to serve the agenting world.</span></div>
+      <br>
+      <div><span class="prompt">ssa@hq:~$</span> <span class="cursor"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>&copy; 2026 SSA — Secret Service Agency</div>
+  <div>All operations <a href="#">classified</a> · <a href="#">Terms</a> · <a href="#">Contact</a></div>
+  <div>Would you believe... autonomous agents?</div>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Furnace preview animation
+  (function initFurnacePreview() {
+    const canvas = document.getElementById('furnace-preview-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const particles = [];
+
+    function resize() {
+      canvas.width = canvas.offsetWidth * 2;
+      canvas.height = canvas.offsetHeight * 2;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    class Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + Math.random() * 20;
+        this.vx = (Math.random() - 0.5) * 1.5;
+        this.vy = -(Math.random() * 2.5 + 0.8);
+        this.life = 1;
+        this.decay = Math.random() * 0.015 + 0.004;
+        this.size = Math.random() * 2.5 + 0.5;
+        const colors = ['#e74c3c', '#e67e22', '#c8a84e', '#f39c12'];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vx += (Math.random() - 0.5) * 0.2;
+        this.life -= this.decay;
+        if (this.life <= 0) this.reset();
+      }
+      draw() {
+        ctx.globalAlpha = this.life * 0.6;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = this.life * 0.2;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 50; i++) {
+      const p = new Particle();
+      p.y = Math.random() * canvas.height;
+      p.life = Math.random();
+      particles.push(p);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const grad = ctx.createLinearGradient(0, canvas.height, 0, 0);
+      grad.addColorStop(0, 'rgba(231, 76, 60, 0.12)');
+      grad.addColorStop(0.3, 'rgba(230, 126, 34, 0.06)');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  })();
+</script>
+
+</body>
+</html>
